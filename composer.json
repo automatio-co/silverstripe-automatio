@@ -1,0 +1,22 @@
+{
+    "name": "automatio/silverstripe-automatio",
+    "description": "Research a question, write a draft page with sources, check a text or read a page in the Silverstripe CMS, with the Automatio agent",
+    "type": "silverstripe-vendormodule",
+    "license": "MIT",
+    "keywords": ["silverstripe", "silverstripe-cms", "automatio", "ai", "ai-agent", "research", "content"],
+    "homepage": "https://github.com/automatio-co/silverstripe-automatio",
+    "authors": [{ "name": "Automatio", "email": "support@automatio.ai", "homepage": "https://automatio.ai" }],
+    "support": {
+        "issues": "https://github.com/automatio-co/silverstripe-automatio/issues",
+        "source": "https://github.com/automatio-co/silverstripe-automatio"
+    },
+    "require": {
+        "php": ">=8.1",
+        "automatio/automatio-php": "^1.1",
+        "silverstripe/cms": "^5 || ^6"
+    },
+    "autoload": { "psr-4": { "Automatio\\Silverstripe\\": "src/" } },
+    "extra": { "expose": ["client"] },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

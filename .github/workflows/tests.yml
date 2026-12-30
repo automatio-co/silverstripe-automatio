@@ -1,0 +1,64 @@
+name: Tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  silverstripe:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { cms: "^6", php: "8.4" }
+          - { cms: "^5", php: "8.2" }
+    services:
+      mysql:
+        image: mysql:8.4
+        env: { MYSQL_ALLOW_EMPTY_PASSWORD: "yes", MYSQL_DATABASE: silver }
+        ports: ["3306:3306"]
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-retries=20
+    env:
+      AUTOMATIO_BASE_URL: http://127.0.0.1:8099/api/v1
+      PHP_CLI_SERVER_WORKERS: 6
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, mbstring, dom, json, curl, intl, mysqli, pdo_mysql, tidy
+          coverage: none
+      - run: git clone --depth 1 https://github.com/automatio-co/automatio-php
+      - name: The panel files are the ones of the PHP client
+        run: for f in desk.js desk.css; do diff automatio-php/resources/$f client/$f; done
+      - name: Silverstripe with the module
+        run: |
+          composer create-project --no-progress silverstripe/installer /tmp/site "${{ matrix.cms }}"
+          cd /tmp/site
+          composer config repositories.client '{"type":"path","url":"'$GITHUB_WORKSPACE'/automatio-php","options":{"versions":{"automatio/automatio-php":"1.1.0"}}}'
+          composer config repositories.module '{"type":"path","url":"'$GITHUB_WORKSPACE'","options":{"versions":{"automatio/silverstripe-automatio":"1.0.0"}}}'
+          composer require --no-progress automatio/silverstripe-automatio:1.0.0
+          cat > .env <<'P'
+          SS_ENVIRONMENT_TYPE="dev"
+          SS_BASE_URL="http://127.0.0.1:8080"
+          SS_DATABASE_SERVER="127.0.0.1"
+          SS_DATABASE_USERNAME="root"
+          SS_DATABASE_PASSWORD=""
+          SS_DATABASE_NAME="silver"
+          SS_DATABASE_CLASS="MySQLDatabase"
+          SS_DEFAULT_ADMIN_USERNAME="boss@example.com"
+          SS_DEFAULT_ADMIN_PASSWORD="Test-password-1"
+          AUTOMATIO_API_KEY="test-key"
+          P
+          vendor/bin/sake db:build || vendor/bin/sake dev/build
+          php $GITHUB_WORKSPACE/test/setup.php /tmp/site
+          node $GITHUB_WORKSPACE/automatio-php/testing/fake-api.mjs 8099 &
+          php -S 127.0.0.1:8080 -t public > /tmp/server.log 2>&1 &
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: mkdir -p shots && node test/e2e.mjs
+      - if: always()
+        run: grep -vE 'Accepted|Closing| \[(200|302|304)\]' /tmp/server.log | tail -30
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.php }}
+          path: shots

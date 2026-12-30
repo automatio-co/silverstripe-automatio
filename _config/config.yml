@@ -1,0 +1,10 @@
+---
+Name: automatio
+---
+Automatio\Silverstripe\ResearchAdmin:
+  # The class of a saved draft: Page or a page type of yours
+  draft_class: Page
+  # The field that takes the article
+  draft_field: Content
+  # The id of the page under which drafts are saved; 0 is the top level
+  draft_parent: 0
