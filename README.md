@@ -15,11 +15,10 @@ It is for editors who research on the web before they write. It needs an API key
 
 ```bash
 composer require automatio/silverstripe-automatio
-vendor/bin/sake db:build --flush     # CMS 6
-vendor/bin/sake dev/build flush=1    # CMS 5
+vendor/bin/sake db:build --flush
 ```
 
-Tested in a browser with CMS 6 on PHP 8.4 and CMS 5 on PHP 8.2.
+For CMS 6. Tested in a browser on PHP 8.3 and 8.4.
 
 ## Set up
 

@@ -11,9 +11,9 @@
         "source": "https://github.com/automatio-co/silverstripe-automatio"
     },
     "require": {
-        "php": ">=8.1",
+        "php": ">=8.3",
         "automatio/automatio-php": "^1.1",
-        "silverstripe/cms": "^5 || ^6"
+        "silverstripe/cms": "^6"
     },
     "autoload": { "psr-4": { "Automatio\\Silverstripe\\": "src/" } },
     "extra": { "expose": ["client"] },
