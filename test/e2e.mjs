@@ -1,7 +1,8 @@
 // Works the module in a real Silverstripe CMS with a real browser. See .github/workflows/tests.yml.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { checkDesk } from "../automatio-php/testing/desk-check.mjs";
+import { checkDesk, saveTemplateDraft } from "../automatio-php/testing/desk-check.mjs";
+import { execFileSync } from "node:child_process";
 
 const base = "http://127.0.0.1:8080";
 const browser = await chromium.launch();
@@ -24,6 +25,10 @@ try {
   await page.locator(".cms-menu").getByRole("link", { name: "Research" }).click();
   await page.locator(".automatio-desk__text").waitFor();
   const saved = await checkDesk(page, { shot: "shots/panel.png" });
+  // Silverstripe runs shortcodes when it shows a page. One from an answer stays text.
+  await saveTemplateDraft(page);
+  const shown = execFileSync("php", ["test/rendered.php", "/tmp/site"], { encoding: "utf8" });
+  assert.match(shown, /sitetree_link,id=1\]/, `A shortcode ran: ${shown}`);
   assert.match(saved.message, /Saved as a draft/);
   await page.goto(`${base}/admin/automatio`);
   await page.locator(".automatio-desk__text").waitFor();

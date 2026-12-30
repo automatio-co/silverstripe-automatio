@@ -88,7 +88,9 @@ class ResearchAdmin extends LeftAndMain
         $page = $class::create();
         $page->Title = $title;
         $page->ParentID = $parent;
-        $page->setField($this->config()->get('draft_field'), $html);
+        // Silverstripe runs shortcodes such as [embed] in HTMLText. A zero width space after
+        // the bracket keeps those in an answer as text.
+        $page->setField($this->config()->get('draft_field'), preg_replace('/\[(?=[A-Za-z_\/])/', "[\u{200B}", $html));
         $page->writeToStage(Versioned::DRAFT);
         return ['url' => $page->CMSEditLink(), 'message' => 'Saved as a draft.'];
     }
